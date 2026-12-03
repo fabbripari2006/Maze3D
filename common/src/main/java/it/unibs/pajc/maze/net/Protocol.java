@@ -8,15 +8,15 @@ import it.unibs.pajc.maze.model.PlayerInput;
 
 public class Protocol {
 	
-	private static final String ERROR = "ERROR";
-	private static final String WINNER = "WINNER";
-	private static final String STATE = "STATE";
-	private static final String SETUP = "SETUP";
-	private static final String MAZE = "MAZE";
-	private static final String WELCOME = "WELCOME";
-	private static final String BYE = "BYE";
-	private static final String INPUT = "INPUT";
-	private static final String HELLO = "HELLO";
+	public static final String ERROR = "ERROR";
+	public static final String WINNER = "WINNER";
+	public static final String STATE = "STATE";
+	public static final String SETUP = "SETUP";
+	public static final String MAZE = "MAZE";
+	public static final String WELCOME = "WELCOME";
+	public static final String BYE = "BYE";
+	public static final String INPUT = "INPUT";
+	public static final String HELLO = "HELLO";
 	
 	private static final Map<String, Integer> ARGS_FOR_EACH_COMMAND = Map.of(
 			HELLO, 2,
