@@ -31,8 +31,9 @@ public class GameServer {
 		this.mazeEncoded = MazeEncoder.encode(game.getMaze());
 	}
 	
-	public Player join(String id) {
+	public Player join(String id) throws IllegalStateException {
 		synchronized(lock) {
+			if(game.isOver()) throw new IllegalStateException("Game over, impossibile aggiungere il giocatore");
 			Player player = game.addPlayer(id);
 			inputs.put(id, PlayerInput.NONE);
 			return player;
@@ -103,10 +104,14 @@ public class GameServer {
 			List<PlayerState> players = new ArrayList<>();
 			
 			for(Player p : game.getPlayers()) 
-				players.add(new PlayerState(p.getId(), p.getX(), p.getY(), p.getAngle()));
+				players.add(new PlayerState(p.getId(), round(p.getX()), round(p.getY()), round(p.getAngle())));
 			
 			return new State(players);
 		}
+	}
+	
+	private double round(double v) {
+		return Math.round(v * 1000) / 1000.0;
 	}
 	
 	public String getWinnerId() {

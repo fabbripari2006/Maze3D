@@ -73,7 +73,11 @@ public class ClientHandler implements Runnable {
 			} catch (IllegalArgumentException e) {
 				send(new ErrorMessage("id già in uso"));
 				return;
+			} catch (IllegalStateException e) {
+				send(new ErrorMessage(e.getMessage()));
+				return;
 			}
+			
 			this.id = requestedId;
 			send(new Welcome(id));
 			send(server.getMazeData());
