@@ -91,7 +91,7 @@ public class GamePanel extends JPanel {
 	    	FontMetrics fm1 = g2.getFontMetrics();
 	    	int x1, y1;
 	    	
-	    	if(session.getWinnerId().equals(player.getId())) {	    		
+	    	if(session.getWinnerId().get().equals(player.getId())) {	    		
 	    		g2.setColor(Color.green);
 	    		x1 = (getWidth() - fm1.stringWidth(line1)) / 2;
 	    		y1 = getHeight() / 2;
