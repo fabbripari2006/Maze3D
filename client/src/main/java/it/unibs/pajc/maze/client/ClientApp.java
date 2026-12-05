@@ -147,7 +147,8 @@ public class ClientApp {
 		Maze maze = MazeGenerator.generateMaze(column, row, new Random());
 		Game game = new Game(maze, new Random());
 		Player player = game.addPlayer("local");
-		GameWindow window = new GameWindow(game, player);
+		GameSession session = new LocalSession(game, player);
+		GameWindow window = new GameWindow(session);
 		window.addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowClosed(WindowEvent e) {

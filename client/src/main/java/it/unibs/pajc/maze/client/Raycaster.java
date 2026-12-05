@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage;
 
 import it.unibs.pajc.maze.model.Direction;
 import it.unibs.pajc.maze.model.Maze;
-import it.unibs.pajc.maze.model.Player;
+import it.unibs.pajc.maze.model.PlayerView;
 
 public class Raycaster {
 
@@ -20,7 +20,7 @@ public class Raycaster {
 		this.maze = maze;
 	}
 	
-	public RayHit cast(Player player, double cameraX) {
+	public RayHit cast(PlayerView player, double cameraX) {
 		double [] ray = rayDirection(player, cameraX);
 		double rayX = ray[0];
 		double rayY = ray[1];
@@ -88,7 +88,7 @@ public class Raycaster {
 		return new RayHit(distance, face, wallOffset);
 	}
 	
-	double [] rayDirection(Player player, double cameraX) {
+	double [] rayDirection(PlayerView player, double cameraX) {
 		double dirX = player.getDirX();
 		double dirY = player.getDirY();
 		
@@ -102,7 +102,7 @@ public class Raycaster {
 		return ray;
 	}
 	
-	public void render(Player player, BufferedImage image) {
+	public void render(PlayerView player, BufferedImage image) {
 		int width = image.getWidth();
 		int height = image.getHeight();
 		
@@ -132,7 +132,7 @@ public class Raycaster {
 			zBuffer[x] = hit.distance();
 		}
 		
-		drawTreasure(g, player, zBuffer, 400, 300, projection);
+		drawTreasure(g, player, zBuffer, width, height, projection);
 		
 		g.dispose();
 	}
@@ -153,7 +153,7 @@ public class Raycaster {
 		return color;
 	}
 	
-	private void drawTreasure(Graphics2D g, Player player, double [] zBuffer, int width, int height, double projection) {
+	private void drawTreasure(Graphics2D g, PlayerView player, double [] zBuffer, int width, int height, double projection) {
 		double dx = player.getTreasureX() + 0.5 - player.getX();
 		double dy = player.getTreasureY() + 0.5 - player.getY();
 		

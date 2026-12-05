@@ -1,6 +1,6 @@
 package it.unibs.pajc.maze.model;
 
-public class Player {
+public class Player implements PlayerView{
 
 	private static final double TWO_PI = 2 * Math.PI;
 	

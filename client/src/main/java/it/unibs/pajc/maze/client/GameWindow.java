@@ -5,16 +5,14 @@ import java.awt.event.WindowEvent;
 
 import javax.swing.JFrame;
 
-import it.unibs.pajc.maze.model.*;
-
 public class GameWindow extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 	private final GamePanel panel;
 
-	public GameWindow(Game game, Player player) {
+	public GameWindow(GameSession session) {
 		super("Maze3D");
-		panel = new GamePanel(game, player);
+		panel = new GamePanel(session);
 		
 		addWindowListener(new WindowAdapter() {
 			@Override

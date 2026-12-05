@@ -12,7 +12,7 @@ import javax.swing.Timer;
 import it.unibs.pajc.maze.model.Direction;
 import it.unibs.pajc.maze.model.Game;
 import it.unibs.pajc.maze.model.Maze;
-import it.unibs.pajc.maze.model.Player;
+import it.unibs.pajc.maze.model.PlayerView;
 
 public class GamePanel extends JPanel {
 
@@ -23,19 +23,17 @@ public class GamePanel extends JPanel {
 	private static final long serialVersionUID = 1L;
 
 	private final InputHandler inputHandler = new InputHandler();
-	private final Game game;
-	private final Player player;
+	private final GameSession session;
 	private long lastTick;
 	private Timer timer;
 	private final BufferedImage image;
 	private final Raycaster raycaster;
 	private boolean showMap = true;
 	
-	public GamePanel(Game game, Player player) {
-		this.game = game;
-		this.player = player;
+	public GamePanel(GameSession session) {
+		this.session = session;
 		this.image = new BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB);
-		this.raycaster = new Raycaster(game.getMaze());
+		this.raycaster = new Raycaster(session.getMaze());
 		inputHandler.install(this);		
 		getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("released M"), TOGGLE_MAP);
 		getActionMap().put(TOGGLE_MAP, new AbstractAction() {
@@ -50,7 +48,7 @@ public class GamePanel extends JPanel {
 			long now = System.nanoTime();
 			double dt = (now - lastTick) / 1E9; 
 			lastTick = now;
-			game.update(player.getId(), inputHandler.current(), dt);
+			session.update(inputHandler.current(), dt);
 			repaint();
 		});
 		lastTick = System.nanoTime();
@@ -62,6 +60,7 @@ public class GamePanel extends JPanel {
 	@Override
 	protected void paintComponent(Graphics g) {
 	    super.paintComponent(g);
+	    PlayerView player = session.getLocalPlayer();
 	    Graphics2D g2 = (Graphics2D) g;
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -74,7 +73,7 @@ public class GamePanel extends JPanel {
 			mapG.translate(10, 10);
 			mapG.setColor(new Color(255, 255, 255, 160));
 			mapG.fillRect(0, 0, MINIMAP_SIZE, MINIMAP_SIZE);
-			drawMap(mapG, MINIMAP_SIZE);
+			drawMap(mapG, MINIMAP_SIZE, player);
 			mapG.dispose();
 		}
 	    
@@ -83,27 +82,37 @@ public class GamePanel extends JPanel {
 	    g2.drawString(String.format("x=%.2f  y=%.2f  angolo=%.0f°",
 	    		player.getX(), player.getY(), Math.toDegrees(player.getAngle())), getWidth() - 250, 20);
 	    
-	    if (game.isOver()) {
+	    if (session.isOver()) {
 	    	String line1 = "VITTORIA!";
-	    	String line2 = "Il vincitore è " + game.getWinnerId().orElse("?");
+	    	String line2 = "GAME OVER!";
+	    	String line3 = "Il vincitore è " + session.getWinnerId().orElse("?");
 
-	    	g2.setColor(Color.green);
 	    	g2.setFont(new Font("SansSerif", Font.BOLD, 48));
 	    	FontMetrics fm1 = g2.getFontMetrics();
-	    	int x1 = (getWidth() - fm1.stringWidth(line1)) / 2;
-	    	int y1 = getHeight() / 2;
-	    	g2.drawString(line1, x1, y1);
+	    	int x1, y1;
+	    	
+	    	if(session.getWinnerId().equals(player.getId())) {	    		
+	    		g2.setColor(Color.green);
+	    		x1 = (getWidth() - fm1.stringWidth(line1)) / 2;
+	    		y1 = getHeight() / 2;
+	    		g2.drawString(line1, x1, y1);
+	    	} else {
+	    		g2.setColor(Color.red);
+	    		x1 = (getWidth() - fm1.stringWidth(line1)) / 2;
+	    		y1 = getHeight() / 2;
+	    		g2.drawString(line2, x1, y1);
+	    	}
 
 	    	g2.setFont(new Font("SansSerif", Font.PLAIN, 24));
 	    	FontMetrics fm2 = g2.getFontMetrics();
-	    	int x2 = (getWidth() - fm2.stringWidth(line2)) / 2;
+	    	int x2 = (getWidth() - fm2.stringWidth(line3)) / 2;
 	    	int y2 = y1 + fm1.getHeight() / 2 + 10;
-	    	g2.drawString(line2, x2, y2);
+	    	g2.drawString(line3, x2, y2);
 	    }
 	}
 
-	private void drawMap(Graphics2D g2, int size) {
-		Maze maze = game.getMaze();
+	private void drawMap(Graphics2D g2, int size, PlayerView player) {
+		Maze maze = session.getMaze();
 	    int width = maze.getWidth();
 	    int height = maze.getHeight();
 	    double cellSize = Math.min((double) size / width, (double) size / height);
@@ -185,5 +194,6 @@ public class GamePanel extends JPanel {
 	
 	public void stop() {
 		timer.stop();
+		session.close();
 	}
 }
