@@ -16,4 +16,5 @@ public interface GameSession {
     boolean isOver();
     Optional<String> getWinnerId();
     void close();
+    boolean isConnectionLost();
 }

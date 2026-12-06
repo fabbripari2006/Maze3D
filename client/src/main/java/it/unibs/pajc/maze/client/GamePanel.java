@@ -48,7 +48,7 @@ public class GamePanel extends JPanel {
 			long now = System.nanoTime();
 			double dt = (now - lastTick) / 1E9; 
 			lastTick = now;
-			session.update(inputHandler.current(), dt);
+			if(!session.isConnectionLost()) session.update(inputHandler.current(), dt); 
 			repaint();
 		});
 		lastTick = System.nanoTime();
@@ -108,7 +108,20 @@ public class GamePanel extends JPanel {
 	    	int x2 = (getWidth() - fm2.stringWidth(line3)) / 2;
 	    	int y2 = y1 + fm1.getHeight() / 2 + 10;
 	    	g2.drawString(line3, x2, y2);
-	    }
+	    	
+	    } else if(session.isConnectionLost()) {
+	    	 g2.setColor(Color.red);
+	    	 g2.setFont(new Font("SansSerif", Font.BOLD, 40));
+	    	 FontMetrics fm = g2.getFontMetrics();
+	    	 String line1 = "Connessione persa";
+	    	 int y = getHeight() / 2;
+	    	 g2.drawString(line1, (getWidth() - fm.stringWidth(line1)) / 2, y);
+
+	    	 g2.setFont(new Font("SansSerif", Font.PLAIN, 24));
+	    	 fm = g2.getFontMetrics();
+	    	 String line2 = "Chiudi la finestra per tornare al menù";
+	    	 g2.drawString(line2, (getWidth() - fm.stringWidth(line2)) / 2, y + 40);
+    	}
 	}
 
 	private void drawMap(Graphics2D g2, int size, PlayerView player) {

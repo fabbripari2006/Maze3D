@@ -52,4 +52,9 @@ public class LocalSession implements GameSession {
 
 	@Override
 	public void close() {};
+	
+	@Override
+	public boolean isConnectionLost() {
+		return false;
+	}
 }

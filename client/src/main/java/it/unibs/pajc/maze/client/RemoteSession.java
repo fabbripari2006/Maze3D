@@ -156,6 +156,7 @@ public class RemoteSession implements GameSession {
 
 	@Override
 	public void update(PlayerInput input, double dt) {
+		if (connectionLost) return;
 		if (input.equals(lastInput)) return;
 	    lastInput = input;
 	    send(new Input(input));
@@ -169,6 +170,11 @@ public class RemoteSession implements GameSession {
 	@Override
 	public Optional<String> getWinnerId() {
 		return Optional.ofNullable(winnerId);
+	}
+	
+	@Override
+	public boolean isConnectionLost() {
+		return connectionLost;
 	}
 
 	@Override
