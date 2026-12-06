@@ -3,10 +3,12 @@ package it.unibs.pajc.maze.client;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import it.unibs.pajc.maze.model.Direction;
 import it.unibs.pajc.maze.model.Maze;
 import it.unibs.pajc.maze.model.PlayerView;
+import it.unibs.pajc.maze.net.PlayerState;
 
 public class Raycaster {
 
@@ -102,7 +104,7 @@ public class Raycaster {
 		return ray;
 	}
 	
-	public void render(PlayerView player, BufferedImage image) {
+	public void render(PlayerView player, BufferedImage image, List<PlayerState> otherPlayers) {
 		int width = image.getWidth();
 		int height = image.getHeight();
 		
@@ -130,6 +132,10 @@ public class Raycaster {
 			g.fillRect(x, start, 1, end - start);
 			
 			zBuffer[x] = hit.distance();
+		}
+		
+		for(PlayerState p : otherPlayers) {
+			drawOtherPlayer(g, player, p, zBuffer, width, height, projection);
 		}
 		
 		drawTreasure(g, player, zBuffer, width, height, projection);
@@ -178,4 +184,39 @@ public class Raycaster {
 			g.fillRect(x, (int) top, 1, (int) size);
 		}
 	};
+	
+	private void drawOtherPlayer(Graphics2D g, PlayerView player, PlayerState otherPlayer, double [] zBuffer, int width, int height, double projection) {
+		double dx = otherPlayer.x() - player.getX();
+		double dy = otherPlayer.y() - player.getY();
+		
+		double depth = dx * player.getDirX() + dy * player.getDirY();
+		if(depth<0.1) return;
+		
+		Color otherPlayerColor = PlayerColors.getColorFromHash(otherPlayer.playerId());
+		g.setColor(calculateColorWithDistance(depth, otherPlayerColor));
+		
+		double lateral = -dx * player.getDirY() + dy * player.getDirX();
+		double cameraX = lateral / (depth * TAN_FOV);
+		double screenX = (width / 2.0) * (1 + cameraX);
+		double wallHeight = projection / depth;
+		
+		double bodySize = wallHeight * 0.6;
+		double bodyBottom = height / 2.0 + wallHeight / 2;
+		double bodyTop = bodyBottom - bodySize;
+		
+		double headSize = bodySize * 0.5;
+		double headTop = bodyTop - headSize;
+		
+		for (int x = (int) (screenX - bodySize/2); x < screenX + bodySize/2; x++) {
+			if (x<0 || x>=width || depth>=zBuffer[x]) continue;
+			
+			g.fillRect(x, (int) bodyTop, 1, (int) bodySize);
+		}
+		
+		for (int x = (int) (screenX - headSize/2); x < screenX + headSize/2; x++) {
+			if (x<0 || x>=width || depth>=zBuffer[x]) continue;
+			
+			g.fillRect(x, (int) headTop, 1, (int) headSize);
+		}
+	}
 }

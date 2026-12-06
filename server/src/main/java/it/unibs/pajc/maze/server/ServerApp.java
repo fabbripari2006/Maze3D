@@ -15,8 +15,8 @@ public class ServerApp {
     private static final int STATE_EVERY_TICKS = 3;
 	private static final int TICK_MS = 16;
 	private static final int PORT = 1234;
-	private static final int HEIGHT = 15;
-	private static final int WIDTH = 15;
+	private static final int HEIGHT = 4;
+	private static final int WIDTH = 4;
 
 	public static void main(String[] args) {
         Maze maze = MazeGenerator.generateMaze(WIDTH, HEIGHT, new Random());

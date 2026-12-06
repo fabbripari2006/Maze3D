@@ -1,8 +1,17 @@
 package it.unibs.pajc.maze.client;
 
-import java.awt.*;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.AbstractAction;
 import javax.swing.JPanel;
@@ -13,6 +22,7 @@ import it.unibs.pajc.maze.model.Direction;
 import it.unibs.pajc.maze.model.Game;
 import it.unibs.pajc.maze.model.Maze;
 import it.unibs.pajc.maze.model.PlayerView;
+import it.unibs.pajc.maze.net.PlayerState;
 
 public class GamePanel extends JPanel {
 
@@ -65,7 +75,7 @@ public class GamePanel extends JPanel {
 		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 	    
-		raycaster.render(player, image);
+		raycaster.render(player, image, session.getOtherPlayers());
 		g2.drawImage(image, 0, 0, getWidth(), getHeight(), null);
 		
 		if(showMap) {
@@ -171,9 +181,35 @@ public class GamePanel extends JPanel {
             );
 	    }
 	    
+	    //---------------------------------------------------------------	    
+	    // DISEGNO ALTRI GIOCATORI
+	    //---------------------------------------------------------------
+	    
 	    double radius = Math.max(2, Game.RADIUS * cellSize);
-	    double centerX = player.getX() * cellSize;
-	    double centerY = player.getY() * cellSize;
+	    double centerX;
+	    double centerY;
+	    
+	    List<PlayerState> otherPlayers = new ArrayList<>(session.getOtherPlayers());
+	    for(PlayerState p : otherPlayers) {
+	    	centerX = p.x() * cellSize;
+	    	centerY = p.y() * cellSize;
+	    			
+	    	Color playerColor = PlayerColors.getColorFromHash(p.playerId());
+	    	g2.setColor(playerColor);
+		    g2.fillOval(
+		    	(int) (centerX - radius), 
+		    	(int) (centerY - radius), 
+		    	(int) (radius*2), 
+		    	(int) (radius*2)
+		    );
+	    }
+	    
+	    //---------------------------------------------------------------
+	    // DISEGNO GIOCATORE LOCALE
+	    //---------------------------------------------------------------
+	        
+	    centerX = player.getX() * cellSize;
+	    centerY = player.getY() * cellSize;
 	    
 	    g2.setColor(Color.yellow);
 	    g2.fillRect(
